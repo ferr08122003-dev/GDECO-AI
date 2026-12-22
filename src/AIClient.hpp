@@ -7,15 +7,13 @@
 
 #include <string>
 #include <functional>
-#include <chrono>
 
 namespace DecoAI {
 
 class AIClient {
 public:
 
-    using Callback =
-        std::function<void(bool, std::string)>;
+    using Callback = std::function<void(bool, std::string)>;
 
     static void generate(
         const std::string& prompt,
@@ -37,10 +35,13 @@ public:
         }
 
         auto escapeJSON = [](const std::string& value) {
+
             std::string output;
 
             for (char c : value) {
+
                 switch (c) {
+
                     case '"':
                         output += "\\\"";
                         break;
@@ -71,11 +72,9 @@ public:
         };
 
         std::string body =
-            "{\"prompt\":\"" +
-            escapeJSON(prompt) +
-            "\"}";
+            "{\"prompt\":\"" + escapeJSON(prompt) + "\"}";
 
-        auto request = geode::web::WebRequest();
+        web::WebRequest request;
 
         request.header(
             "Content-Type",
@@ -90,13 +89,13 @@ public:
         request.bodyString(body);
 
         request.timeout(
-            std::chrono::seconds(60)
+            asp::Duration::fromSecs(60)
         );
 
         geode::async::spawn(
             request.post(URL),
 
-            [callback](geode::web::WebResponse response) {
+            [callback](web::WebResponse response) {
 
                 std::string responseBody =
                     response.string().unwrapOr(
@@ -104,18 +103,12 @@ public:
                     );
 
                 if (!response.ok()) {
-                    callback(
-                        false,
-                        responseBody
-                    );
 
+                    callback(false, responseBody);
                     return;
                 }
 
-                callback(
-                    true,
-                    responseBody
-                );
+                callback(true, responseBody);
             }
         );
     }
