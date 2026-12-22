@@ -15,7 +15,7 @@ class $modify(DecoAIEditorUI, EditorUI) {
                 "DecoAI",
                 "goldFont.fnt",
                 "GJ_button_01.png",
-                0.7f
+                0.55f
             );
 
             auto button = CCMenuItemSpriteExtra::create(
@@ -30,7 +30,7 @@ class $modify(DecoAIEditorUI, EditorUI) {
                 auto pos = m_copyBtn->getPosition();
 
                 button->setPosition({
-                    pos.x + m_copyBtn->getContentSize().width + 4.0f,
+                    pos.x - button->getContentSize().width - 4.0f,
                     pos.y
                 });
 
