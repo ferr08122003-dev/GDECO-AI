@@ -11,7 +11,7 @@ using namespace geode::prelude;
 
 
 // ==========================================
-// VENTANA HORIZONTAL DE RESULTADOS
+// VENTANA DE RESULTADOS
 // ==========================================
 
 class DecoAIResultPopup : public geode::Popup {
@@ -28,7 +28,7 @@ protected:
         auto label = cocos2d::CCLabelBMFont::create(
             result.c_str(),
             "chatFont.fnt",
-            360.f,
+            350.f,
             cocos2d::kCCTextAlignmentLeft
         );
 
@@ -37,30 +37,31 @@ protected:
 
         label->setAnchorPoint({0.5f, 0.5f});
 
-        // Limites disponibles para el texto
-        float maxWidth = 360.f;
-        float maxHeight = 170.f;
+        float maxWidth = 350.f;
+        float maxHeight = 125.f;
 
         float originalWidth = label->getContentSize().width;
         float originalHeight = label->getContentSize().height;
 
-        // Calcular escala automática
+        if (originalWidth <= 0.f || originalHeight <= 0.f)
+            return false;
+
         float scaleX = maxWidth / originalWidth;
         float scaleY = maxHeight / originalHeight;
 
         float scale = std::min(
-            0.55f,
+            0.45f,
             std::min(scaleX, scaleY)
         );
 
         label->setScale(scale);
 
-        // Centrar el texto
         auto size = m_mainLayer->getContentSize();
 
+        // Subir el texto para dejar espacio abajo.
         label->setPosition({
             size.width / 2.f,
-            size.height / 2.f - 5.f
+            size.height / 2.f + 18.f
         });
 
         m_mainLayer->addChild(label);
@@ -168,10 +169,6 @@ protected:
     }
 
 
-    // ======================================
-    // GENERAR PLAN DE DECORACION
-    // ======================================
-
     void onGenerate(CCObject*) {
 
         std::string prompt = m_prompt->getString();
@@ -202,7 +199,6 @@ protected:
         result += "DECORATION SUGGESTIONS:\n";
 
         for (const auto& suggestion : plan.suggestions) {
-
             result += "- ";
             result += suggestion;
             result += "\n";
