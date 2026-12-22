@@ -103,4 +103,16 @@ void onGenerate(CCObject*) {
         "OK"
     )->show();
 }
+public:
+    static DecoAIPopup* createPopup() {
+        auto ret = new DecoAIPopup();
+
+        if (ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+
+        delete ret;
+        return nullptr;
+    }
 };
