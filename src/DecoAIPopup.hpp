@@ -5,7 +5,7 @@
 #include <string>
 #include <algorithm>
 
-#include "PromptPlanner.hpp"
+#include "AIClient.hpp"
 
 using namespace geode::prelude;
 
@@ -23,7 +23,7 @@ protected:
         if (!geode::Popup::init(420.f, 260.f))
             return false;
 
-        this->setTitle("DecoAI - Generation Plan");
+        this->setTitle("DecoAI - AI Response");
 
         auto label = CCLabelBMFont::create(
             result.c_str(),
@@ -97,6 +97,19 @@ protected:
 
     CCTextInputNode* m_prompt = nullptr;
     EditorUI* m_editorUI = nullptr;
+
+    // ======================================
+    // TOKEN DE ACCESO DE CLOUDFLARE
+    // ======================================
+
+    static const std::string& getAccessToken() {
+
+        static const std::string token =
+            "PEGA_AQUI_TU_DECOAI_ACCESS_TOKEN";
+
+        return token;
+    }
+
 
     bool init(EditorUI* editorUI) {
 
@@ -175,67 +188,7 @@ protected:
 
 
     // ======================================
-    // APLICAR COLOR AL BLOQUE
-    // ======================================
-
-    void applyDetectedColor(
-        GameObject* object,
-        const std::string& color
-    ) {
-
-        if (!object)
-            return;
-
-        if (color == "azul") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{0, 0, 255}
-            );
-        }
-        else if (color == "rojo") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{255, 0, 0}
-            );
-        }
-        else if (color == "verde") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{0, 255, 0}
-            );
-        }
-        else if (color == "morado") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{160, 32, 240}
-            );
-        }
-        else if (color == "amarillo") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{255, 255, 0}
-            );
-        }
-        else if (color == "naranja") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{255, 140, 0}
-            );
-        }
-        else if (color == "rosa") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{255, 105, 180}
-            );
-        }
-        else if (color == "blanco") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{255, 255, 255}
-            );
-        }
-        else if (color == "negro") {
-            object->setObjectColor(
-                cocos2d::ccColor3B{0, 0, 0}
-            );
-        }
-    }
-
-
-    // ======================================
-    // GENERAR OBJETO ALINEADO A LA CUADRICULA
+    // CONECTAR CON LA INTELIGENCIA ARTIFICIAL
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -264,81 +217,66 @@ protected:
             return;
         }
 
-        // Analizar el prompt.
-        auto plan =
-            DecoAI::PromptPlanner::createPlan(prompt);
+        const std::string accessToken = getAccessToken();
 
-        // Obtener el centro de la pantalla.
-        auto winSize =
-            CCDirector::sharedDirector()->getWinSize();
-
-        cocos2d::CCPoint screenCenter = {
-            winSize.width / 2.f,
-            winSize.height / 2.f
-        };
-
-        // Convertir pantalla a coordenadas del nivel.
-        auto levelPosition =
-            m_editorUI->m_editorLayer->convertToNodeSpace(
-                screenCenter
-            );
-
-        // Ajustar a la cuadrícula.
-        auto snappedPosition =
-            m_editorUI->getGridSnappedPos(levelPosition);
-
-        // Crear bloque estándar.
-        auto object = m_editorUI->createObject(
-            1,
-            snappedPosition
-        );
-
-        if (!object) {
+        if (accessToken == "PEGA_AQUI_TU_DECOAI_ACCESS_TOKEN") {
 
             FLAlertLayer::create(
                 "DecoAI",
-                "Could not create the test block.",
+                "You must configure your Cloudflare access token first.",
                 "OK"
             )->show();
 
             return;
         }
 
-        // Aplicar el color detectado.
-        applyDetectedColor(object, plan.color);
+        // Enviar el prompt al servidor.
 
-        // Preparar resultado.
-        std::string result;
+        DecoAI::AIClient::generate(
+            prompt,
+            accessToken,
 
-        result += "OBJECT CREATED SUCCESSFULLY!\n\n";
+            [](bool success, std::string response) {
 
-        result += "GRID ALIGNMENT: ENABLED\n\n";
+                if (!success) {
 
-        result += "DETECTED STYLE: ";
-        result += plan.style;
-        result += "\n\n";
+                    std::string error =
+                        "AI CONNECTION ERROR:\n\n";
 
-        result += "DETECTED COLOR: ";
-        result += plan.color;
-        result += "\n\n";
+                    error += response;
 
-        result += "YOUR PROMPT:\n";
-        result += plan.description;
-        result += "\n\n";
+                    if (error.size() > 1000)
+                        error.resize(1000);
 
-        result += "DECORATION SUGGESTIONS:\n";
+                    FLAlertLayer::create(
+                        "DecoAI",
+                        error.c_str(),
+                        "OK"
+                    )->show();
 
-        for (const auto& suggestion : plan.suggestions) {
-            result += "- ";
-            result += suggestion;
-            result += "\n";
-        }
+                    return;
+                }
 
-        auto resultPopup =
-            DecoAIResultPopup::createResult(result);
+                // Mostrar la respuesta real del servidor.
 
-        if (resultPopup)
-            resultPopup->show();
+                std::string result =
+                    "AI GENERATION SUCCESSFUL!\n\n";
+
+                result += "SERVER RESPONSE:\n\n";
+                result += response;
+
+                if (result.size() > 1100) {
+                    result.resize(1100);
+                    result += "\n\n[Response shortened]";
+                }
+
+                auto popup =
+                    DecoAIResultPopup::createResult(result);
+
+                if (popup)
+                    popup->show();
+            }
+        );
     }
 
 
