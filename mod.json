@@ -1,6 +1,6 @@
 {
-  "geode": "5.0.0",
-  "gd": { "win": "2.2074", "android": "2.2074" },
+  "geode": "6.1.0",
+  "gd": {  "android": "2.2074" },
   "id": "fernando.decoai",
   "name": "DecoAI",
   "version": "0.1.0",
