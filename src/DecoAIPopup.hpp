@@ -105,7 +105,7 @@ protected:
     static const std::string& getAccessToken() {
 
         static const std::string token =
-            "PEGA_AQUI_TU_DECOAI_ACCESS_TOKEN";
+            "ValorVariableSecreto";
 
         return token;
     }
@@ -219,7 +219,7 @@ protected:
 
         const std::string accessToken = getAccessToken();
 
-        if (accessToken == "Cincuentaycincopesosmexicanos") {
+        if (accessToken == "ValorVariableSecreto") {
 
             FLAlertLayer::create(
                 "DecoAI",
