@@ -1,7 +1,7 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
-
+#include "DecoAIPopup.hpp"
 using namespace geode::prelude;
 
 class $modify(DecoAIEditorUI, EditorUI) {
@@ -41,11 +41,9 @@ class $modify(DecoAIEditorUI, EditorUI) {
         return true;
     }
 
-    void onDecoAI(CCObject*) {
-        FLAlertLayer::create(
-            "DecoAI",
-            "Welcome to DecoAI! The decoration assistant is coming soon.",
-            "OK"
-        )->show();
-    }
-};
+void onDecoAI(CCObject*) {
+    auto popup = DecoAIPopup::create();
+
+    if (popup)
+        popup->show();
+}
