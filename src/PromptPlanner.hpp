@@ -9,6 +9,7 @@ namespace DecoAI {
 struct DecorationPlan {
     std::string style;
     std::string description;
+    std::string color;
     std::vector<std::string> suggestions;
 };
 
