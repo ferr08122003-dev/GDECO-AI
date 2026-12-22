@@ -25,7 +25,7 @@ protected:
 
         this->setTitle("DecoAI - Generation Plan");
 
-        auto label = cocos2d::CCLabelBMFont::create(
+        auto label = CCLabelBMFont::create(
             result.c_str(),
             "chatFont.fnt",
             350.f,
@@ -46,19 +46,18 @@ protected:
         if (originalWidth <= 0.f || originalHeight <= 0.f)
             return false;
 
-        float scaleX = maxWidth / originalWidth;
-        float scaleY = maxHeight / originalHeight;
-
         float scale = std::min(
             0.45f,
-            std::min(scaleX, scaleY)
+            std::min(
+                maxWidth / originalWidth,
+                maxHeight / originalHeight
+            )
         );
 
         label->setScale(scale);
 
         auto size = m_mainLayer->getContentSize();
 
-        // Subir el texto para dejar espacio abajo.
         label->setPosition({
             size.width / 2.f,
             size.height / 2.f + 18.f
@@ -97,8 +96,14 @@ class DecoAIPopup : public Popup {
 protected:
 
     CCTextInputNode* m_prompt = nullptr;
+    EditorUI* m_editorUI = nullptr;
 
-    bool init() {
+    bool init(EditorUI* editorUI) {
+
+        if (!editorUI)
+            return false;
+
+        m_editorUI = editorUI;
 
         if (!Popup::init(360.f, 230.f))
             return false;
@@ -169,6 +174,10 @@ protected:
     }
 
 
+    // ======================================
+    // GENERAR OBJETO
+    // ======================================
+
     void onGenerate(CCObject*) {
 
         std::string prompt = m_prompt->getString();
@@ -184,9 +193,46 @@ protected:
             return;
         }
 
+        if (!m_editorUI) {
+            FLAlertLayer::create(
+                "DecoAI",
+                "Editor not available.",
+                "OK"
+            )->show();
+
+            return;
+        }
+
+        // Obtener el centro de la pantalla del editor.
+        auto editorSize = m_editorUI->getContentSize();
+
+        cocos2d::CCPoint position = {
+            editorSize.width / 2.f,
+            editorSize.height / 2.f
+        };
+
+        // Crear un bloque estándar: objeto ID 1.
+        auto object = m_editorUI->createObject(
+            1,
+            position
+        );
+
+        if (!object) {
+
+            FLAlertLayer::create(
+                "DecoAI",
+                "Could not create the test block.",
+                "OK"
+            )->show();
+
+            return;
+        }
+
         auto plan = DecoAI::PromptPlanner::createPlan(prompt);
 
         std::string result;
+
+        result += "OBJECT CREATED SUCCESSFULLY!\n\n";
 
         result += "DETECTED STYLE: ";
         result += plan.style;
@@ -214,11 +260,11 @@ protected:
 
 public:
 
-    static DecoAIPopup* createPopup() {
+    static DecoAIPopup* createPopup(EditorUI* editorUI) {
 
         auto ret = new DecoAIPopup();
 
-        if (ret && ret->init()) {
+        if (ret && ret->init(editorUI)) {
             ret->autorelease();
             return ret;
         }
