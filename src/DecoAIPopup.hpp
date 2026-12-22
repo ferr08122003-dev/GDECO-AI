@@ -175,6 +175,66 @@ protected:
 
 
     // ======================================
+    // APLICAR COLOR AL BLOQUE
+    // ======================================
+
+    void applyDetectedColor(
+        GameObject* object,
+        const std::string& color
+    ) {
+
+        if (!object)
+            return;
+
+        if (color == "azul") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{0, 0, 255}
+            );
+        }
+        else if (color == "rojo") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{255, 0, 0}
+            );
+        }
+        else if (color == "verde") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{0, 255, 0}
+            );
+        }
+        else if (color == "morado") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{160, 32, 240}
+            );
+        }
+        else if (color == "amarillo") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{255, 255, 0}
+            );
+        }
+        else if (color == "naranja") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{255, 140, 0}
+            );
+        }
+        else if (color == "rosa") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{255, 105, 180}
+            );
+        }
+        else if (color == "blanco") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{255, 255, 255}
+            );
+        }
+        else if (color == "negro") {
+            object->setObjectColor(
+                cocos2d::ccColor3B{0, 0, 0}
+            );
+        }
+    }
+
+
+    // ======================================
     // GENERAR OBJETO ALINEADO A LA CUADRICULA
     // ======================================
 
@@ -204,6 +264,10 @@ protected:
             return;
         }
 
+        // Analizar el prompt.
+        auto plan =
+            DecoAI::PromptPlanner::createPlan(prompt);
+
         // Obtener el centro de la pantalla.
         auto winSize =
             CCDirector::sharedDirector()->getWinSize();
@@ -213,17 +277,17 @@ protected:
             winSize.height / 2.f
         };
 
-        // Convertir pantalla a coordenadas reales del nivel.
+        // Convertir pantalla a coordenadas del nivel.
         auto levelPosition =
             m_editorUI->m_editorLayer->convertToNodeSpace(
                 screenCenter
             );
 
-        // Ajustar la posición a la cuadrícula.
+        // Ajustar a la cuadrícula.
         auto snappedPosition =
             m_editorUI->getGridSnappedPos(levelPosition);
 
-        // Crear el bloque estándar en la posición ajustada.
+        // Crear bloque estándar.
         auto object = m_editorUI->createObject(
             1,
             snappedPosition
@@ -240,8 +304,10 @@ protected:
             return;
         }
 
-        auto plan = DecoAI::PromptPlanner::createPlan(prompt);
+        // Aplicar el color detectado.
+        applyDetectedColor(object, plan.color);
 
+        // Preparar resultado.
         std::string result;
 
         result += "OBJECT CREATED SUCCESSFULLY!\n\n";
@@ -250,6 +316,10 @@ protected:
 
         result += "DETECTED STYLE: ";
         result += plan.style;
+        result += "\n\n";
+
+        result += "DETECTED COLOR: ";
+        result += plan.color;
         result += "\n\n";
 
         result += "YOUR PROMPT:\n";
