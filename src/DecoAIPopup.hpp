@@ -3,6 +3,61 @@
 #include "PromptPlanner.hpp"
 #include <Geode/Geode.hpp>
 
+class DecoAIResultPopup : public Popup {
+protected:
+    bool init(const std::string& result) {
+        if (!Popup::init(420.f, 260.f))
+            return false;
+
+        this->setTitle("DecoAI - Generation Plan");
+
+        auto scroll = ScrollLayer::create({380.f, 190.f});
+        scroll->setPosition({20.f, 35.f});
+        m_mainLayer->addChild(scroll);
+
+        auto label = CCLabelBMFont::create(
+            result.c_str(),
+            "chatFont.fnt",
+            350.f,
+            kCCTextAlignmentLeft
+        );
+
+        label->setScale(0.55f);
+        label->setAnchorPoint({0.f, 1.f});
+
+        float textHeight = label->getContentSize().height * 0.55f;
+        float contentHeight = std::max(190.f, textHeight + 24.f);
+
+        scroll->m_contentLayer->setContentSize({
+            380.f,
+            contentHeight
+        });
+
+        label->setPosition({
+            15.f,
+            contentHeight - 12.f
+        });
+
+        scroll->m_contentLayer->addChild(label);
+        scroll->moveToTop();
+
+        return true;
+    }
+
+public:
+    static DecoAIResultPopup* createResult(const std::string& result) {
+        auto ret = new DecoAIResultPopup();
+
+        if (ret && ret->init(result)) {
+            ret->autorelease();
+            return ret;
+        }
+
+        delete ret;
+        return nullptr;
+    }
+};
+
 using namespace geode::prelude;
 
 class DecoAIPopup : public Popup {
