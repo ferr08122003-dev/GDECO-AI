@@ -175,7 +175,7 @@ protected:
 
 
     // ======================================
-    // GENERAR OBJETO EN EL EDITOR
+    // GENERAR OBJETO ALINEADO A LA CUADRICULA
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -193,7 +193,7 @@ protected:
             return;
         }
 
-        if (!m_editorUI) {
+        if (!m_editorUI || !m_editorUI->m_editorLayer) {
 
             FLAlertLayer::create(
                 "DecoAI",
@@ -204,16 +204,29 @@ protected:
             return;
         }
 
-        auto editorSize = m_editorUI->getContentSize();
+        // Obtener el centro de la pantalla.
+        auto winSize =
+            CCDirector::sharedDirector()->getWinSize();
 
-        cocos2d::CCPoint position = {
-            editorSize.width / 2.f,
-            editorSize.height / 2.f
+        cocos2d::CCPoint screenCenter = {
+            winSize.width / 2.f,
+            winSize.height / 2.f
         };
 
+        // Convertir pantalla a coordenadas reales del nivel.
+        auto levelPosition =
+            m_editorUI->m_editorLayer->convertToNodeSpace(
+                screenCenter
+            );
+
+        // Ajustar la posición a la cuadrícula.
+        auto snappedPosition =
+            m_editorUI->getGridSnappedPos(levelPosition);
+
+        // Crear el bloque estándar en la posición ajustada.
         auto object = m_editorUI->createObject(
             1,
-            position
+            snappedPosition
         );
 
         if (!object) {
@@ -232,6 +245,8 @@ protected:
         std::string result;
 
         result += "OBJECT CREATED SUCCESSFULLY!\n\n";
+
+        result += "GRID ALIGNMENT: ENABLED\n\n";
 
         result += "DETECTED STYLE: ";
         result += plan.style;
@@ -259,7 +274,6 @@ protected:
 
 public:
 
-    // IMPORTANTE: recibe EditorUI*
     static DecoAIPopup* createPopup(EditorUI* editorUI) {
 
         auto ret = new DecoAIPopup();
