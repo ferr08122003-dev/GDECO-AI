@@ -2,6 +2,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include "DecoAIPopup.hpp"
+
 using namespace geode::prelude;
 
 class $modify(DecoAIEditorUI, EditorUI) {
@@ -41,9 +42,10 @@ class $modify(DecoAIEditorUI, EditorUI) {
         return true;
     }
 
-void onDecoAI(CCObject*) {
-    auto popup = DecoAIPopup::create();
+    void onDecoAI(CCObject*) {
+        auto popup = DecoAIPopup::create();
 
-    if (popup)
-        popup->show();
-}
+        if (popup)
+            popup->show();
+    }
+};
