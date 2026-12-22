@@ -31,7 +31,7 @@ class $modify(DecoAIEditorUI, EditorUI) {
                 auto pos = m_copyBtn->getPosition();
 
                 button->setPosition({
-                    pos.x - button->getContentSize().width - 4.0f,
+                    pos.x - button->getContentSize().width - 4.f,
                     pos.y
                 });
 
@@ -42,10 +42,10 @@ class $modify(DecoAIEditorUI, EditorUI) {
         return true;
     }
 
-        void onDecoAI(CCObject*) {
-    auto popup = DecoAIPopup::createPopup();
+    void onDecoAI(CCObject*) {
+        auto popup = DecoAIPopup::createPopup(this);
 
-    if (popup)
-        popup->show();
-}
+        if (popup)
+            popup->show();
+    }
 };
