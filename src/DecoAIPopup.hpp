@@ -175,7 +175,7 @@ protected:
 
 
     // ======================================
-    // GENERAR OBJETO
+    // GENERAR OBJETO EN EL EDITOR
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -194,6 +194,7 @@ protected:
         }
 
         if (!m_editorUI) {
+
             FLAlertLayer::create(
                 "DecoAI",
                 "Editor not available.",
@@ -203,7 +204,6 @@ protected:
             return;
         }
 
-        // Obtener el centro de la pantalla del editor.
         auto editorSize = m_editorUI->getContentSize();
 
         cocos2d::CCPoint position = {
@@ -211,7 +211,6 @@ protected:
             editorSize.height / 2.f
         };
 
-        // Crear un bloque estándar: objeto ID 1.
         auto object = m_editorUI->createObject(
             1,
             position
@@ -260,6 +259,7 @@ protected:
 
 public:
 
+    // IMPORTANTE: recibe EditorUI*
     static DecoAIPopup* createPopup(EditorUI* editorUI) {
 
         auto ret = new DecoAIPopup();
