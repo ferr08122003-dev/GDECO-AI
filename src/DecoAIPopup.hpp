@@ -1,0 +1,96 @@
+
+#pragma once
+
+#include <Geode/Geode.hpp>
+
+using namespace geode::prelude;
+
+class DecoAIPopup : public Popup {
+protected:
+    CCTextInputNode* m_prompt = nullptr;
+
+    bool init() {
+        if (!Popup::init(360.f, 230.f))
+            return false;
+
+        this->setTitle("Fernando's AI Decorator");
+
+        auto size = m_mainLayer->getContentSize();
+        float cx = size.width / 2;
+
+        auto promptLabel = CCLabelBMFont::create(
+            "Describe your decoration:",
+            "bigFont.fnt"
+        );
+        promptLabel->setScale(0.45f);
+        promptLabel->setPosition({cx, 165.f});
+        m_mainLayer->addChild(promptLabel);
+
+        m_prompt = CCTextInputNode::create(
+            290.f,
+            30.f,
+            "Write your prompt here...",
+            "bigFont.fnt"
+        );
+        m_prompt->setPosition({cx, 125.f});
+        m_mainLayer->addChild(m_prompt);
+
+        auto quality = CCLabelBMFont::create(
+            "Visual quality: ALL",
+            "bigFont.fnt"
+        );
+        quality->setScale(0.5f);
+        quality->setPosition({cx - 75.f, 82.f});
+        m_mainLayer->addChild(quality);
+
+        auto scope = CCLabelBMFont::create(
+            "Scope: BOTH",
+            "bigFont.fnt"
+        );
+        scope->setScale(0.5f);
+        scope->setPosition({cx + 85.f, 82.f});
+        m_mainLayer->addChild(scope);
+
+        auto menu = CCMenu::create();
+        menu->setPosition({0, 0});
+        m_mainLayer->addChild(menu);
+
+        auto generateSprite = ButtonSprite::create(
+            "GENERATE",
+            "goldFont.fnt",
+            "GJ_button_01.png",
+            0.8f
+        );
+
+        auto generateButton = CCMenuItemSpriteExtra::create(
+            generateSprite,
+            this,
+            menu_selector(DecoAIPopup::onGenerate)
+        );
+        generateButton->setPosition({cx, 35.f});
+        menu->addChild(generateButton);
+
+        return true;
+    }
+
+    void onGenerate(CCObject*) {
+        FLAlertLayer::create(
+            "DecoAI",
+            "The interface is ready! Decoration generation will be added next.",
+            "OK"
+        )->show();
+    }
+
+public:
+    static DecoAIPopup* create() {
+        auto ret = new DecoAIPopup();
+
+        if (ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+
+        delete ret;
+        return nullptr;
+    }
+};
