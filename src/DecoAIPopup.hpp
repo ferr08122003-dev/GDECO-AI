@@ -9,6 +9,7 @@
 
 using namespace geode::prelude;
 
+
 // ==========================================
 // VENTANA HORIZONTAL DE RESULTADOS
 // ==========================================
@@ -24,11 +25,11 @@ protected:
 
         this->setTitle("DecoAI - Generation Plan");
 
-        auto label = CCLabelBMFont::create(
+        auto label = cocos2d::CCLabelBMFont::create(
             result.c_str(),
             "chatFont.fnt",
             360.f,
-            kCCTextAlignmentLeft
+            cocos2d::kCCTextAlignmentLeft
         );
 
         if (!label)
@@ -36,18 +37,25 @@ protected:
 
         label->setAnchorPoint({0.5f, 0.5f});
 
-        // Ajustar el texto para que quepa
-        float scale = 0.55f;
+        // Limites disponibles para el texto
+        float maxWidth = 360.f;
+        float maxHeight = 170.f;
 
-        float textHeight = label->getContentSize().height;
+        float originalWidth = label->getContentSize().width;
+        float originalHeight = label->getContentSize().height;
 
-        if (textHeight * scale > 175.f) {
-            scale = 175.f / textHeight;
-        }
+        // Calcular escala automática
+        float scaleX = maxWidth / originalWidth;
+        float scaleY = maxHeight / originalHeight;
+
+        float scale = std::min(
+            0.55f,
+            std::min(scaleX, scaleY)
+        );
 
         label->setScale(scale);
 
-        // Centrar el texto en la ventana
+        // Centrar el texto
         auto size = m_mainLayer->getContentSize();
 
         label->setPosition({
@@ -159,6 +167,11 @@ protected:
         return true;
     }
 
+
+    // ======================================
+    // GENERAR PLAN DE DECORACION
+    // ======================================
+
     void onGenerate(CCObject*) {
 
         std::string prompt = m_prompt->getString();
@@ -189,6 +202,7 @@ protected:
         result += "DECORATION SUGGESTIONS:\n";
 
         for (const auto& suggestion : plan.suggestions) {
+
             result += "- ";
             result += suggestion;
             result += "\n";
@@ -200,6 +214,7 @@ protected:
         if (resultPopup)
             resultPopup->show();
     }
+
 
 public:
 
