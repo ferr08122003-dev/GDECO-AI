@@ -42,10 +42,10 @@ class $modify(DecoAIEditorUI, EditorUI) {
         return true;
     }
 
-    void onDecoAI(CCObject*) {
-        auto popup = DecoAIPopup::create();
+        void onDecoAI(CCObject*) {
+    auto popup = DecoAIPopup::createPopup();
 
-        if (popup)
-            popup->show();
-    }
+    if (popup)
+        popup->show();
+}
 };
