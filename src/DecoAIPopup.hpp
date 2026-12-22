@@ -2,13 +2,10 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
-#include <Geode/ui/Popup.hpp>
-#include <Geode/ui/ScrollLayer.hpp>
-
-#include "PromptPlanner.hpp"
-
 #include <string>
 #include <algorithm>
+
+#include "PromptPlanner.hpp"
 
 using namespace geode::prelude;
 
@@ -27,48 +24,38 @@ protected:
 
         this->setTitle("DecoAI - Generation Plan");
 
-        auto scroll = geode::ScrollLayer::create({
-            380.f,
-            190.f
-        });
-
-        if (!scroll)
-            return false;
-
-        scroll->setPosition({20.f, 35.f});
-        m_mainLayer->addChild(scroll);
-
-        auto label = cocos2d::CCLabelBMFont::create(
+        auto label = CCLabelBMFont::create(
             result.c_str(),
             "chatFont.fnt",
-            350.f,
-            cocos2d::kCCTextAlignmentLeft
+            360.f,
+            kCCTextAlignmentLeft
         );
 
         if (!label)
             return false;
 
-        label->setScale(0.55f);
-        label->setAnchorPoint({0.f, 1.f});
+        label->setAnchorPoint({0.5f, 0.5f});
 
-        float textHeight =
-            label->getContentSize().height * 0.55f;
+        // Ajustar el texto para que quepa
+        float scale = 0.55f;
 
-        float contentHeight =
-            std::max(190.f, textHeight + 24.f);
+        float textHeight = label->getContentSize().height;
 
-        scroll->m_contentLayer->setContentSize({
-            380.f,
-            contentHeight
-        });
+        if (textHeight * scale > 175.f) {
+            scale = 175.f / textHeight;
+        }
+
+        label->setScale(scale);
+
+        // Centrar el texto en la ventana
+        auto size = m_mainLayer->getContentSize();
 
         label->setPosition({
-            15.f,
-            contentHeight - 12.f
+            size.width / 2.f,
+            size.height / 2.f - 5.f
         });
 
-        scroll->m_contentLayer->addChild(label);
-        scroll->scrollToTop();
+        m_mainLayer->addChild(label);
 
         return true;
     }
