@@ -39,32 +39,13 @@ public:
             std::string output;
 
             for (char c : value) {
-
                 switch (c) {
-
-                    case '"':
-                        output += "\\\"";
-                        break;
-
-                    case '\\':
-                        output += "\\\\";
-                        break;
-
-                    case '\n':
-                        output += "\\n";
-                        break;
-
-                    case '\r':
-                        output += "\\r";
-                        break;
-
-                    case '\t':
-                        output += "\\t";
-                        break;
-
-                    default:
-                        output += c;
-                        break;
+                    case '"': output += "\\\""; break;
+                    case '\\': output += "\\\\"; break;
+                    case '\n': output += "\\n"; break;
+                    case '\r': output += "\\r"; break;
+                    case '\t': output += "\\t"; break;
+                    default: output += c; break;
                 }
             }
 
@@ -74,18 +55,10 @@ public:
         std::string body =
             "{\"prompt\":\"" + escapeJSON(prompt) + "\"}";
 
-        web::WebRequest request;
+        geode::utils::web::WebRequest request;
 
-        request.header(
-            "Content-Type",
-            "application/json"
-        );
-
-        request.header(
-            "X-DecoAI-Token",
-            accessToken
-        );
-
+        request.header("Content-Type", "application/json");
+        request.header("X-DecoAI-Token", accessToken);
         request.bodyString(body);
 
         request.timeout(
@@ -95,7 +68,7 @@ public:
         geode::async::spawn(
             request.post(URL),
 
-            [callback](web::WebResponse response) {
+            [callback](geode::utils::web::WebResponse response) {
 
                 std::string responseBody =
                     response.string().unwrapOr(
@@ -103,7 +76,6 @@ public:
                     );
 
                 if (!response.ok()) {
-
                     callback(false, responseBody);
                     return;
                 }
