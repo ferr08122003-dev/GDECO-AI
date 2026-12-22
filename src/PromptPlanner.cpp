@@ -21,6 +21,7 @@ DecorationPlan PromptPlanner::createPlan(const std::string& prompt) {
 
     plan.description = prompt;
     plan.style = "Modern";
+    plan.color = "ninguno";
 
     // Detectar estilos
     if (text.find("futur") != std::string::npos ||
@@ -51,53 +52,62 @@ DecorationPlan PromptPlanner::createPlan(const std::string& prompt) {
         plan.style = "Underwater";
     }
 
+    // Detectar color principal
+    if (text.find("azul") != std::string::npos) {
+        plan.color = "azul";
+    }
+    else if (text.find("rojo") != std::string::npos) {
+        plan.color = "rojo";
+    }
+    else if (text.find("verde") != std::string::npos) {
+        plan.color = "verde";
+    }
+    else if (text.find("morado") != std::string::npos ||
+             text.find("purpura") != std::string::npos ||
+             text.find("púrpura") != std::string::npos) {
+        plan.color = "morado";
+    }
+    else if (text.find("amarillo") != std::string::npos) {
+        plan.color = "amarillo";
+    }
+    else if (text.find("naranja") != std::string::npos) {
+        plan.color = "naranja";
+    }
+    else if (text.find("rosa") != std::string::npos) {
+        plan.color = "rosa";
+    }
+    else if (text.find("blanco") != std::string::npos) {
+        plan.color = "blanco";
+    }
+    else if (text.find("negro") != std::string::npos) {
+        plan.color = "negro";
+    }
+
     plan.suggestions.push_back(
         "Create structures matching the " + plan.style + " style"
     );
 
-    // Detectar colores en español
-    if (text.find("azul") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: AZUL");
+    if (plan.color != "ninguno") {
+        plan.suggestions.push_back(
+            "Color detectado: " + plan.color
+        );
+    }
 
-    if (text.find("rojo") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: ROJO");
-
-    if (text.find("verde") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: VERDE");
-
-    if (text.find("morado") != std::string::npos ||
-        text.find("purpura") != std::string::npos ||
-        text.find("púrpura") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: MORADO");
-
-    if (text.find("amarillo") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: AMARILLO");
-
-    if (text.find("naranja") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: NARANJA");
-
-    if (text.find("rosa") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: ROSA");
-
-    if (text.find("blanco") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: BLANCO");
-
-    if (text.find("negro") != std::string::npos)
-        plan.suggestions.push_back("Color detectado: NEGRO");
-
-    // Efectos
     if (text.find("brillo") != std::string::npos ||
         text.find("neon") != std::string::npos ||
-        text.find("glow") != std::string::npos)
+        text.find("glow") != std::string::npos) {
         plan.suggestions.push_back("Add glow and neon effects");
+    }
 
     if (text.find("oscuro") != std::string::npos ||
-        text.find("dark") != std::string::npos)
+        text.find("dark") != std::string::npos) {
         plan.suggestions.push_back("Use dark backgrounds and contrast");
+    }
 
     if (text.find("detalle") != std::string::npos ||
-        text.find("detail") != std::string::npos)
+        text.find("detail") != std::string::npos) {
         plan.suggestions.push_back("Add extra decorative details");
+    }
 
     plan.suggestions.push_back("Improve visual composition");
     plan.suggestions.push_back("Keep decoration consistent throughout the level");
