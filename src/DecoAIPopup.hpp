@@ -219,7 +219,7 @@ protected:
 
         const std::string accessToken = getAccessToken();
 
-        if (accessToken == "ValorVariableSecreto") {
+        if (accessToken.empty()) {
 
             FLAlertLayer::create(
                 "DecoAI",
