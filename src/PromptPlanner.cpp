@@ -3,10 +3,18 @@
 
 namespace DecoAI {
 
-DecorationPlan makePlan(const std::string& prompt) {
+DecorationPlan PromptPlanner::createPlan(const std::string& prompt) {
     DecorationPlan plan;
 
-    plan.prompt = prompt;
+    plan.style = "Modern";
+    plan.description = prompt;
+
+    plan.suggestions = {
+        "Add detailed structures",
+        "Use matching colors",
+        "Add glow effects",
+        "Improve visual composition"
+    };
 
     return plan;
 }
