@@ -73,24 +73,34 @@ protected:
         return true;
     }
 
-    void onGenerate(CCObject*) {
+    
+void onGenerate(CCObject*) {
+    std::string prompt = m_prompt->getString();
+
+    if (prompt.empty()) {
         FLAlertLayer::create(
             "DecoAI",
-            "The interface is ready! Decoration generation will be added next.",
+            "Please write a decoration prompt first.",
             "OK"
         )->show();
+        return;
     }
 
-public:
-    static DecoAIPopup* create() {
-        auto ret = new DecoAIPopup();
+    auto plan = DecoAI::PromptPlanner::createPlan(prompt);
 
-        if (ret->init()) {
-            ret->autorelease();
-            return ret;
-        }
+    std::string result;
+    result += "Detected style: " + plan.style + "\n\n";
+    result += "Your prompt:\n" + plan.description + "\n\n";
+    result += "Decoration suggestions:\n";
 
-        delete ret;
-        return nullptr;
+    for (const auto& suggestion : plan.suggestions) {
+        result += "- " + suggestion + "\n";
     }
+
+    FLAlertLayer::create(
+        "DecoAI - Generation Plan",
+        result.c_str(),
+        "OK"
+    )->show();
+}
 };
