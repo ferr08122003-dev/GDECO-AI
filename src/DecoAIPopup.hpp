@@ -219,7 +219,7 @@ protected:
 
         const std::string accessToken = getAccessToken();
 
-        if (accessToken == "PEGA_AQUI_TU_DECOAI_ACCESS_TOKEN") {
+        if (accessToken == "Cincuentaycincopesosmexicanos") {
 
             FLAlertLayer::create(
                 "DecoAI",
