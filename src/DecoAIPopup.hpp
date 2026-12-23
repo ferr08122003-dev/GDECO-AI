@@ -252,7 +252,7 @@ protected:
 
 
     // ======================================
-    // GENERAR Y CREAR BLOQUES
+    // GENERAR ESTRUCTURAS
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -378,6 +378,9 @@ protected:
                     std::string type =
                         obj["type"].asString().unwrapOr("");
 
+                    // Por ahora todas las estructuras
+                    // se construyen con bloques.
+
                     if (type != "block") {
                         skipped++;
                         continue;
@@ -390,8 +393,6 @@ protected:
                     float y = static_cast<float>(
                         obj["y"].asDouble().unwrapOr(0.0)
                     );
-
-                    // Convertir coordenadas a unidades de GD.
 
                     x = std::max(
                         -30.f,
@@ -421,6 +422,8 @@ protected:
 
                     if (gameObject)
                         created++;
+                    else
+                        skipped++;
                 }
 
                 std::string result =
