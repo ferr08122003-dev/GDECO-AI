@@ -11,7 +11,7 @@ using namespace geode::prelude;
 
 
 // ==========================================
-// VENTANA DE RESULTADOS MEJORADA
+// VENTANA DE RESULTADOS CON SCROLL
 // ==========================================
 
 class DecoAIResultPopup : public geode::Popup {
@@ -20,51 +20,111 @@ protected:
 
     bool init(const std::string& result) {
 
-        if (!geode::Popup::init(420.f, 260.f))
+        if (!geode::Popup::init(420.f, 280.f))
             return false;
 
         this->setTitle("DecoAI - AI Response");
 
         auto size = m_mainLayer->getContentSize();
 
-        std::string displayText = result;
+        // Área visible del texto.
 
-        if (displayText.size() > 260) {
-            displayText.resize(260);
-            displayText += "\n\n[Texto acortado]";
-        }
+        float areaWidth = size.width - 45.f;
+        float areaHeight = size.height - 85.f;
+
+        auto clipNode = CCClippingNode::create();
+
+        if (!clipNode)
+            return false;
+
+        auto stencil = CCLayerColor::create(
+            {255, 255, 255, 255}
+        );
+
+        stencil->setContentSize({
+            areaWidth,
+            areaHeight
+        });
+
+        stencil->setAnchorPoint({0.f, 0.f});
+
+        clipNode->setStencil(stencil);
+
+        clipNode->setContentSize({
+            areaWidth,
+            areaHeight
+        });
+
+        clipNode->setPosition({
+            (size.width - areaWidth) / 2.f,
+            45.f
+        });
+
+        m_mainLayer->addChild(clipNode);
+
+        // Texto completo sin límite de caracteres.
 
         auto label = CCLabelBMFont::create(
-            displayText.c_str(),
+            result.c_str(),
             "chatFont.fnt",
-            350.f,
-            cocos2d::kCCTextAlignmentCenter
+            areaWidth - 12.f,
+            cocos2d::kCCTextAlignmentLeft
         );
 
         if (!label)
             return false;
 
-        label->setAnchorPoint({0.5f, 0.5f});
+        label->setAnchorPoint({0.f, 1.f});
+        label->setScale(0.48f);
 
-        float originalHeight =
-            label->getContentSize().height;
+        float textHeight =
+            label->getContentSize().height * label->getScale();
 
-        if (originalHeight <= 0.f)
-            return false;
-
-        float scale = std::min(
-            0.75f,
-            150.f / originalHeight
-        );
-
-        label->setScale(scale);
+        float textWidth =
+            label->getContentSize().width * label->getScale();
 
         label->setPosition({
-            size.width / 2.f,
-            size.height / 2.f + 5.f
+            6.f,
+            std::max(areaHeight, textHeight) - 5.f
         });
 
-        m_mainLayer->addChild(label);
+        auto content = CCNode::create();
+
+        content->setContentSize({
+            textWidth,
+            std::max(areaHeight, textHeight)
+        });
+
+        content->addChild(label);
+
+        clipNode->addChild(content);
+
+        // Scroll vertical.
+
+        auto scroll = CCScrollView::create(
+            CCSize(areaWidth, areaHeight)
+        );
+
+        if (!scroll)
+            return false;
+
+        scroll->setDirection(
+            cocos2d::extension::kCCScrollViewDirectionVertical
+        );
+
+        scroll->setContainer(content);
+
+        scroll->setContentSize({
+            areaWidth,
+            std::max(areaHeight, textHeight)
+        });
+
+        scroll->setPosition({
+            0.f,
+            0.f
+        });
+
+        clipNode->addChild(scroll);
 
         return true;
     }
