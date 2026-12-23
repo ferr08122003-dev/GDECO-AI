@@ -6,6 +6,8 @@
 
 #include <string>
 #include <algorithm>
+#include <set>
+#include <utility>
 
 #include "AIClient.hpp"
 
@@ -92,7 +94,6 @@ protected:
         });
 
         content->addChild(label);
-
         clipNode->addChild(content);
 
         auto scroll = CCScrollView::create(
@@ -140,7 +141,7 @@ public:
 
 
 // ==========================================
-// VENTANA PRINCIPAL DE DECOAI
+// VENTANA PRINCIPAL
 // ==========================================
 
 class DecoAIPopup : public Popup {
@@ -151,10 +152,6 @@ protected:
     EditorUI* m_editorUI = nullptr;
 
 
-    // ======================================
-    // TOKEN DE CLOUDFLARE
-    // ======================================
-
     static std::string getAccessToken() {
 
         return Mod::get()->getSettingValue<std::string>(
@@ -164,7 +161,7 @@ protected:
 
 
     // ======================================
-    // INICIALIZAR VENTANA
+    // INICIALIZAR
     // ======================================
 
     bool init(EditorUI* editorUI) {
@@ -252,7 +249,7 @@ protected:
 
 
     // ======================================
-    // GENERAR ESTRUCTURAS
+    // GENERAR ESTRUCTURA
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -373,51 +370,57 @@ protected:
                 int created = 0;
                 int skipped = 0;
 
+                std::set<std::pair<int, int>> usedPositions;
+
                 for (const auto& obj : objects) {
 
                     std::string type =
                         obj["type"].asString().unwrapOr("");
-
-                    // Por ahora todas las estructuras
-                    // se construyen con bloques.
 
                     if (type != "block") {
                         skipped++;
                         continue;
                     }
 
-                    float x = static_cast<float>(
+                    int gridX = static_cast<int>(
                         obj["x"].asDouble().unwrapOr(0.0)
                     );
 
-                    float y = static_cast<float>(
+                    int gridY = static_cast<int>(
                         obj["y"].asDouble().unwrapOr(0.0)
                     );
 
-                    x = std::max(
-                        -30.f,
-                        std::min(30.f, x)
-                    ) * 10.f;
+                    gridX = std::max(-30, std::min(30, gridX));
+                    gridY = std::max(-30, std::min(30, gridY));
 
-                    y = std::max(
-                        -30.f,
-                        std::min(30.f, y)
-                    ) * 10.f;
+                    // Evitar posiciones repetidas.
+
+                    auto key = std::make_pair(gridX, gridY);
+
+                    if (usedPositions.count(key)) {
+                        skipped++;
+                        continue;
+                    }
+
+                    usedPositions.insert(key);
+
+                    // Cada unidad equivale a 10 unidades de GD.
+
+                    float x = static_cast<float>(gridX) * 10.f;
+                    float y = static_cast<float>(gridY) * 10.f;
 
                     cocos2d::CCPoint targetPosition = {
                         centerPosition.x + x,
                         centerPosition.y + y
                     };
 
-                    auto snappedPosition =
-                        editor->getGridSnappedPos(
-                            targetPosition
-                        );
+                    // No aplicar getGridSnappedPos aquí.
+                    // Conservamos las coordenadas exactas.
 
                     auto gameObject =
                         editor->createObject(
                             1,
-                            snappedPosition
+                            targetPosition
                         );
 
                     if (gameObject)
