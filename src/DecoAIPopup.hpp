@@ -2,6 +2,8 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+#include <matjson.hpp>
+
 #include <string>
 #include <algorithm>
 
@@ -11,7 +13,7 @@ using namespace geode::prelude;
 
 
 // ==========================================
-// VENTANA DE RESULTADOS CON SCROLL
+// VENTANA DE RESULTADOS
 // ==========================================
 
 class DecoAIResultPopup : public geode::Popup {
@@ -26,8 +28,6 @@ protected:
         this->setTitle("DecoAI - AI Response");
 
         auto size = m_mainLayer->getContentSize();
-
-        // Área visible del texto.
 
         float areaWidth = size.width - 45.f;
         float areaHeight = size.height - 85.f;
@@ -46,8 +46,6 @@ protected:
             areaHeight
         });
 
-        stencil->setAnchorPoint({0.f, 0.f});
-
         clipNode->setStencil(stencil);
 
         clipNode->setContentSize({
@@ -61,8 +59,6 @@ protected:
         });
 
         m_mainLayer->addChild(clipNode);
-
-        // Texto completo sin límite de caracteres.
 
         auto label = CCLabelBMFont::create(
             result.c_str(),
@@ -99,8 +95,6 @@ protected:
 
         clipNode->addChild(content);
 
-        // Scroll vertical.
-
         auto scroll = CCScrollView::create(
             CCSize(areaWidth, areaHeight)
         );
@@ -119,10 +113,7 @@ protected:
             std::max(areaHeight, textHeight)
         });
 
-        scroll->setPosition({
-            0.f,
-            0.f
-        });
+        scroll->setPosition({0.f, 0.f});
 
         clipNode->addChild(scroll);
 
@@ -161,7 +152,7 @@ protected:
 
 
     // ======================================
-    // TOKEN DE CLOUDFLARE DESDE GEODE
+    // TOKEN DE CLOUDFLARE
     // ======================================
 
     static std::string getAccessToken() {
@@ -261,7 +252,7 @@ protected:
 
 
     // ======================================
-    // GENERAR DECORACION CON GROQ
+    // GENERAR Y CREAR BLOQUES AUTOMATICAMENTE
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -290,45 +281,152 @@ protected:
             return;
         }
 
-        const std::string accessToken =
-            getAccessToken();
+        const std::string accessToken = getAccessToken();
 
         if (accessToken.empty()) {
 
             FLAlertLayer::create(
                 "DecoAI",
-                "Cloudflare access token is missing. Configure it in DecoAI settings.",
+                "Cloudflare access token is missing.",
                 "OK"
             )->show();
 
             return;
         }
 
+        EditorUI* editor = m_editorUI;
+
         DecoAI::AIClient::generate(
             prompt,
             accessToken,
 
-            [](bool success, std::string response) {
-
-                std::string result;
+            [editor](bool success, std::string response) {
 
                 if (!success) {
 
-                    result =
-                        "AI CONNECTION ERROR\n\n";
+                    auto popup =
+                        DecoAIResultPopup::createResult(
+                            "AI CONNECTION ERROR\n\n" + response
+                        );
 
-                    result += response;
+                    if (popup)
+                        popup->show();
 
-                } else {
-
-                    result =
-                        "AI GENERATION SUCCESSFUL!\n\n";
-
-                    result +=
-                        "Groq AI response received.\n\n";
-
-                    result += response;
+                    return;
                 }
+
+                if (!editor || !editor->m_editorLayer) {
+
+                    FLAlertLayer::create(
+                        "DecoAI",
+                        "Editor is no longer available.",
+                        "OK"
+                    )->show();
+
+                    return;
+                }
+
+                auto parsed = matjson::parse(response);
+
+                if (!parsed) {
+
+                    FLAlertLayer::create(
+                        "DecoAI",
+                        "Could not parse AI JSON.",
+                        "OK"
+                    )->show();
+
+                    return;
+                }
+
+                auto data = parsed.unwrap();
+
+                auto objectsResult =
+                    data["objects"].asArray();
+
+                if (!objectsResult) {
+
+                    FLAlertLayer::create(
+                        "DecoAI",
+                        "Invalid decoration objects.",
+                        "OK"
+                    )->show();
+
+                    return;
+                }
+
+                auto objects = objectsResult.unwrap();
+
+                auto winSize =
+                    CCDirector::sharedDirector()->getWinSize();
+
+                cocos2d::CCPoint screenCenter = {
+                    winSize.width / 2.f,
+                    winSize.height / 2.f
+                };
+
+                auto centerPosition =
+                    editor->m_editorLayer->convertToNodeSpace(
+                        screenCenter
+                    );
+
+                int created = 0;
+                int skipped = 0;
+
+                for (const auto& obj : objects) {
+
+                    std::string type =
+                        obj["type"].asString().unwrapOr("");
+
+                    // Primera etapa: bloques ID 1.
+
+                    if (type != "block") {
+                        skipped++;
+                        continue;
+                    }
+
+                    float x = static_cast<float>(
+                        obj["x"].asDouble().unwrapOr(0.0)
+                    );
+
+                    float y = static_cast<float>(
+                        obj["y"].asDouble().unwrapOr(0.0)
+                    );
+
+                    // Limitar distancia desde el centro.
+
+                    x = std::max(-300.f, std::min(300.f, x));
+                    y = std::max(-300.f, std::min(300.f, y));
+
+                    cocos2d::CCPoint targetPosition = {
+                        centerPosition.x + x,
+                        centerPosition.y + y
+                    };
+
+                    auto snappedPosition =
+                        editor->getGridSnappedPos(targetPosition);
+
+                    auto gameObject =
+                        editor->createObject(
+                            1,
+                            snappedPosition
+                        );
+
+                    if (gameObject)
+                        created++;
+                }
+
+                std::string result =
+                    "AI GENERATION SUCCESSFUL!\n\n";
+
+                result += "Created blocks: ";
+                result += std::to_string(created);
+
+                result += "\nSkipped objects: ";
+                result += std::to_string(skipped);
+
+                result += "\n\n";
+                result += response;
 
                 auto popup =
                     DecoAIResultPopup::createResult(result);
