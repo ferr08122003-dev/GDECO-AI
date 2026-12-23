@@ -1,11 +1,25 @@
+
 {
   "geode": "6.1.0",
-  "gd": {  "android": "2.2091" },
+  "gd": {
+    "android": "2.2091"
+  },
   "id": "fernando.decoai",
   "name": "DecoAI",
   "version": "0.1.0",
   "developer": "Fernando",
   "description": "Procedural decoration assistant for Geometry Dash. AI-assisted planning is kept separate from in-game object editing.",
   "repository": "https://github.com/ferr08122003-dev/DecoAI",
-  "tags": ["editor", "utility"]
+  "tags": [
+    "editor",
+    "utility"
+  ],
+  "settings": {
+    "access-token": {
+      "type": "string",
+      "name": "DecoAI Access Token",
+      "description": "Introduce tu token de acceso de DecoAI.",
+      "default": ""
+    }
+  }
 }
