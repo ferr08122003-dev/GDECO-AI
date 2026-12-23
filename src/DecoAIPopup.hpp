@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <set>
 #include <utility>
+#include <cmath>
 
 #include "AIClient.hpp"
 
@@ -141,7 +142,7 @@ public:
 
 
 // ==========================================
-// VENTANA PRINCIPAL
+// VENTANA PRINCIPAL DE DECOAI
 // ==========================================
 
 class DecoAIPopup : public Popup {
@@ -161,7 +162,7 @@ protected:
 
 
     // ======================================
-    // INICIALIZAR
+    // INICIALIZAR VENTANA
     // ======================================
 
     bool init(EditorUI* editorUI) {
@@ -249,7 +250,7 @@ protected:
 
 
     // ======================================
-    // GENERAR ESTRUCTURA
+    // GENERAR ESTRUCTURAS
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -383,17 +384,19 @@ protected:
                     }
 
                     int gridX = static_cast<int>(
-                        obj["x"].asDouble().unwrapOr(0.0)
+                        std::round(
+                            obj["x"].asDouble().unwrapOr(0.0)
+                        )
                     );
 
                     int gridY = static_cast<int>(
-                        obj["y"].asDouble().unwrapOr(0.0)
+                        std::round(
+                            obj["y"].asDouble().unwrapOr(0.0)
+                        )
                     );
 
                     gridX = std::max(-30, std::min(30, gridX));
                     gridY = std::max(-30, std::min(30, gridY));
-
-                    // Evitar posiciones repetidas.
 
                     auto key = std::make_pair(gridX, gridY);
 
@@ -404,7 +407,8 @@ protected:
 
                     usedPositions.insert(key);
 
-                    // Cada unidad equivale a 10 unidades de GD.
+                    // CONVERSIÓN CORRECTA:
+                    // 1 = 10, 2 = 20, -1 = -10, -2 = -20.
 
                     float x = static_cast<float>(gridX) * 10.f;
                     float y = static_cast<float>(gridY) * 10.f;
@@ -414,8 +418,7 @@ protected:
                         centerPosition.y + y
                     };
 
-                    // No aplicar getGridSnappedPos aquí.
-                    // Conservamos las coordenadas exactas.
+                    // Crear en las coordenadas calculadas.
 
                     auto gameObject =
                         editor->createObject(
