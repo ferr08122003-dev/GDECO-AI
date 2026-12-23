@@ -252,7 +252,7 @@ protected:
 
 
     // ======================================
-    // GENERAR Y CREAR BLOQUES AUTOMATICAMENTE
+    // GENERAR Y CREAR BLOQUES
     // ======================================
 
     void onGenerate(CCObject*) {
@@ -378,8 +378,6 @@ protected:
                     std::string type =
                         obj["type"].asString().unwrapOr("");
 
-                    // Primera etapa: bloques ID 1.
-
                     if (type != "block") {
                         skipped++;
                         continue;
@@ -393,10 +391,17 @@ protected:
                         obj["y"].asDouble().unwrapOr(0.0)
                     );
 
-                    // Limitar distancia desde el centro.
+                    // Convertir coordenadas a unidades de GD.
 
-                    x = std::max(-300.f, std::min(300.f, x));
-                    y = std::max(-300.f, std::min(300.f, y));
+                    x = std::max(
+                        -30.f,
+                        std::min(30.f, x)
+                    ) * 10.f;
+
+                    y = std::max(
+                        -30.f,
+                        std::min(30.f, y)
+                    ) * 10.f;
 
                     cocos2d::CCPoint targetPosition = {
                         centerPosition.x + x,
@@ -404,7 +409,9 @@ protected:
                     };
 
                     auto snappedPosition =
-                        editor->getGridSnappedPos(targetPosition);
+                        editor->getGridSnappedPos(
+                            targetPosition
+                        );
 
                     auto gameObject =
                         editor->createObject(
