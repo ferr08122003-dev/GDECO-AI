@@ -29,7 +29,6 @@ protected:
 
         std::string displayText = result;
 
-        // Limitar texto para mantenerlo legible.
         if (displayText.size() > 260) {
             displayText.resize(260);
             displayText += "\n\n[Texto acortado]";
@@ -102,15 +101,14 @@ protected:
 
 
     // ======================================
-    // TOKEN DE CLOUDFLARE
+    // TOKEN DE CLOUDFLARE DESDE GEODE
     // ======================================
 
-    static const std::string& getAccessToken() {
+    static std::string getAccessToken() {
 
-        static const std::string token =
-            "ValorVariableSecreto";
-
-        return token;
+        return Mod::get()->getSettingValue<std::string>(
+            "access-token"
+        );
     }
 
 
@@ -134,7 +132,6 @@ protected:
 
         float cx = size.width / 2.f;
 
-
         auto promptLabel = CCLabelBMFont::create(
             "Describe your decoration:",
             "bigFont.fnt"
@@ -144,7 +141,6 @@ protected:
         promptLabel->setPosition({cx, 165.f});
 
         m_mainLayer->addChild(promptLabel);
-
 
         m_prompt = CCTextInputNode::create(
             290.f,
@@ -157,7 +153,6 @@ protected:
 
         m_mainLayer->addChild(m_prompt);
 
-
         auto quality = CCLabelBMFont::create(
             "Visual quality: ALL",
             "bigFont.fnt"
@@ -167,7 +162,6 @@ protected:
         quality->setPosition({cx - 75.f, 82.f});
 
         m_mainLayer->addChild(quality);
-
 
         auto scope = CCLabelBMFont::create(
             "Scope: BOTH",
@@ -179,13 +173,11 @@ protected:
 
         m_mainLayer->addChild(scope);
 
-
         auto menu = CCMenu::create();
 
         menu->setPosition({0.f, 0.f});
 
         m_mainLayer->addChild(menu);
-
 
         auto generateSprite = ButtonSprite::create(
             "GENERATE",
@@ -216,7 +208,6 @@ protected:
 
         std::string prompt = m_prompt->getString();
 
-
         if (prompt.empty()) {
 
             FLAlertLayer::create(
@@ -227,7 +218,6 @@ protected:
 
             return;
         }
-
 
         if (!m_editorUI || !m_editorUI->m_editorLayer) {
 
@@ -240,24 +230,19 @@ protected:
             return;
         }
 
-
         const std::string accessToken =
             getAccessToken();
-
 
         if (accessToken.empty()) {
 
             FLAlertLayer::create(
                 "DecoAI",
-                "Cloudflare access token is missing.",
+                "Cloudflare access token is missing. Configure it in DecoAI settings.",
                 "OK"
             )->show();
 
             return;
         }
-
-
-        // Enviar solicitud al servidor.
 
         DecoAI::AIClient::generate(
             prompt,
@@ -266,7 +251,6 @@ protected:
             [](bool success, std::string response) {
 
                 std::string result;
-
 
                 if (!success) {
 
@@ -285,7 +269,6 @@ protected:
 
                     result += response;
                 }
-
 
                 auto popup =
                     DecoAIResultPopup::createResult(result);
