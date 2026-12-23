@@ -4,6 +4,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
+#include <matjson.hpp>
 
 #include <string>
 #include <functional>
@@ -35,7 +36,6 @@ public:
         }
 
         auto escapeJSON = [](const std::string& value) {
-
             std::string output;
 
             for (char c : value) {
@@ -60,10 +60,7 @@ public:
         request.header("Content-Type", "application/json");
         request.header("X-DecoAI-Token", accessToken);
         request.bodyString(body);
-
-        request.timeout(
-            asp::Duration::fromSecs(60)
-        );
+        request.timeout(asp::Duration::fromSecs(60));
 
         geode::async::spawn(
             request.post(URL),
@@ -80,7 +77,89 @@ public:
                     return;
                 }
 
-                callback(true, responseBody);
+                // Parsear respuesta JSON.
+
+                auto parsed = matjson::parse(responseBody);
+
+                if (!parsed) {
+                    callback(
+                        false,
+                        "Invalid JSON response: " +
+                        std::string(parsed.unwrapErr())
+                    );
+                    return;
+                }
+
+                auto data = parsed.unwrap();
+
+                if (!data.isObject()) {
+                    callback(false, "Server response is not an object.");
+                    return;
+                }
+
+                // Comprobar éxito del servidor.
+
+                if (!data["success"].asBool().unwrapOr(false)) {
+                    callback(
+                        false,
+                        data["error"].asString().unwrapOr(
+                            "Server generation failed."
+                        )
+                    );
+                    return;
+                }
+
+                // Comprobar lista de objetos.
+
+                auto objectsResult =
+                    data["objects"].asArray();
+
+                if (!objectsResult) {
+                    callback(
+                        false,
+                        "JSON does not contain a valid objects array."
+                    );
+                    return;
+                }
+
+                auto objects = objectsResult.unwrap();
+
+                if (objects.empty()) {
+                    callback(false, "Decoration contains no objects.");
+                    return;
+                }
+
+                // Confirmar que todos sean objetos JSON.
+
+                for (const auto& object : objects) {
+
+                    if (!object.isObject()) {
+                        callback(
+                            false,
+                            "Invalid decoration object in JSON."
+                        );
+                        return;
+                    }
+
+                    if (
+                        !object.contains("type") ||
+                        !object.contains("x") ||
+                        !object.contains("y") ||
+                        !object.contains("scale") ||
+                        !object.contains("rotation") ||
+                        !object.contains("color")
+                    ) {
+                        callback(
+                            false,
+                            "Decoration object has missing properties."
+                        );
+                        return;
+                    }
+                }
+
+                // Devolver JSON organizado.
+
+                callback(true, data.dump(2));
             }
         );
     }
