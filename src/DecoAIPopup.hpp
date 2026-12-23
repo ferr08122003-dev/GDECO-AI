@@ -11,7 +11,7 @@ using namespace geode::prelude;
 
 
 // ==========================================
-// VENTANA DE RESULTADOS
+// VENTANA DE RESULTADOS MEJORADA
 // ==========================================
 
 class DecoAIResultPopup : public geode::Popup {
@@ -25,11 +25,21 @@ protected:
 
         this->setTitle("DecoAI - AI Response");
 
+        auto size = m_mainLayer->getContentSize();
+
+        std::string displayText = result;
+
+        // Limitar texto para mantenerlo legible.
+        if (displayText.size() > 260) {
+            displayText.resize(260);
+            displayText += "\n\n[Texto acortado]";
+        }
+
         auto label = CCLabelBMFont::create(
-            result.c_str(),
+            displayText.c_str(),
             "chatFont.fnt",
             350.f,
-            cocos2d::kCCTextAlignmentLeft
+            cocos2d::kCCTextAlignmentCenter
         );
 
         if (!label)
@@ -37,30 +47,22 @@ protected:
 
         label->setAnchorPoint({0.5f, 0.5f});
 
-        float maxWidth = 350.f;
-        float maxHeight = 125.f;
+        float originalHeight =
+            label->getContentSize().height;
 
-        float originalWidth = label->getContentSize().width;
-        float originalHeight = label->getContentSize().height;
-
-        if (originalWidth <= 0.f || originalHeight <= 0.f)
+        if (originalHeight <= 0.f)
             return false;
 
         float scale = std::min(
-            0.45f,
-            std::min(
-                maxWidth / originalWidth,
-                maxHeight / originalHeight
-            )
+            0.75f,
+            150.f / originalHeight
         );
 
         label->setScale(scale);
 
-        auto size = m_mainLayer->getContentSize();
-
         label->setPosition({
             size.width / 2.f,
-            size.height / 2.f + 18.f
+            size.height / 2.f + 5.f
         });
 
         m_mainLayer->addChild(label);
@@ -98,8 +100,9 @@ protected:
     CCTextInputNode* m_prompt = nullptr;
     EditorUI* m_editorUI = nullptr;
 
+
     // ======================================
-    // TOKEN DE ACCESO DE CLOUDFLARE
+    // TOKEN DE CLOUDFLARE
     // ======================================
 
     static const std::string& getAccessToken() {
@@ -110,6 +113,10 @@ protected:
         return token;
     }
 
+
+    // ======================================
+    // INICIALIZAR VENTANA
+    // ======================================
 
     bool init(EditorUI* editorUI) {
 
@@ -124,7 +131,9 @@ protected:
         this->setTitle("Fernando's AI Decorator");
 
         auto size = m_mainLayer->getContentSize();
+
         float cx = size.width / 2.f;
+
 
         auto promptLabel = CCLabelBMFont::create(
             "Describe your decoration:",
@@ -133,7 +142,9 @@ protected:
 
         promptLabel->setScale(0.45f);
         promptLabel->setPosition({cx, 165.f});
+
         m_mainLayer->addChild(promptLabel);
+
 
         m_prompt = CCTextInputNode::create(
             290.f,
@@ -143,7 +154,9 @@ protected:
         );
 
         m_prompt->setPosition({cx, 125.f});
+
         m_mainLayer->addChild(m_prompt);
+
 
         auto quality = CCLabelBMFont::create(
             "Visual quality: ALL",
@@ -152,7 +165,9 @@ protected:
 
         quality->setScale(0.5f);
         quality->setPosition({cx - 75.f, 82.f});
+
         m_mainLayer->addChild(quality);
+
 
         auto scope = CCLabelBMFont::create(
             "Scope: BOTH",
@@ -161,11 +176,16 @@ protected:
 
         scope->setScale(0.5f);
         scope->setPosition({cx + 85.f, 82.f});
+
         m_mainLayer->addChild(scope);
 
+
         auto menu = CCMenu::create();
+
         menu->setPosition({0.f, 0.f});
+
         m_mainLayer->addChild(menu);
+
 
         auto generateSprite = ButtonSprite::create(
             "GENERATE",
@@ -181,6 +201,7 @@ protected:
         );
 
         generateButton->setPosition({cx, 35.f});
+
         menu->addChild(generateButton);
 
         return true;
@@ -188,12 +209,13 @@ protected:
 
 
     // ======================================
-    // CONECTAR CON LA INTELIGENCIA ARTIFICIAL
+    // GENERAR DECORACION CON GROQ
     // ======================================
 
     void onGenerate(CCObject*) {
 
         std::string prompt = m_prompt->getString();
+
 
         if (prompt.empty()) {
 
@@ -206,6 +228,7 @@ protected:
             return;
         }
 
+
         if (!m_editorUI || !m_editorUI->m_editorLayer) {
 
             FLAlertLayer::create(
@@ -217,20 +240,24 @@ protected:
             return;
         }
 
-        const std::string accessToken = getAccessToken();
+
+        const std::string accessToken =
+            getAccessToken();
+
 
         if (accessToken.empty()) {
 
             FLAlertLayer::create(
                 "DecoAI",
-                "You must configure your Cloudflare access token first.",
+                "Cloudflare access token is missing.",
                 "OK"
             )->show();
 
             return;
         }
 
-        // Enviar el prompt al servidor.
+
+        // Enviar solicitud al servidor.
 
         DecoAI::AIClient::generate(
             prompt,
@@ -238,37 +265,27 @@ protected:
 
             [](bool success, std::string response) {
 
+                std::string result;
+
+
                 if (!success) {
 
-                    std::string error =
-                        "AI CONNECTION ERROR:\n\n";
+                    result =
+                        "AI CONNECTION ERROR\n\n";
 
-                    error += response;
+                    result += response;
 
-                    if (error.size() > 1000)
-                        error.resize(1000);
+                } else {
 
-                    FLAlertLayer::create(
-                        "DecoAI",
-                        error.c_str(),
-                        "OK"
-                    )->show();
+                    result =
+                        "AI GENERATION SUCCESSFUL!\n\n";
 
-                    return;
+                    result +=
+                        "Groq AI response received.\n\n";
+
+                    result += response;
                 }
 
-                // Mostrar la respuesta real del servidor.
-
-                std::string result =
-                    "AI GENERATION SUCCESSFUL!\n\n";
-
-                result += "SERVER RESPONSE:\n\n";
-                result += response;
-
-                if (result.size() > 1100) {
-                    result.resize(1100);
-                    result += "\n\n[Response shortened]";
-                }
 
                 auto popup =
                     DecoAIResultPopup::createResult(result);
@@ -282,16 +299,21 @@ protected:
 
 public:
 
-    static DecoAIPopup* createPopup(EditorUI* editorUI) {
+    static DecoAIPopup* createPopup(
+        EditorUI* editorUI
+    ) {
 
         auto ret = new DecoAIPopup();
 
         if (ret && ret->init(editorUI)) {
+
             ret->autorelease();
+
             return ret;
         }
 
         delete ret;
+
         return nullptr;
     }
 };
